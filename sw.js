@@ -1,6 +1,6 @@
 // Keep the local career separate from the replaceable app files.
 const prefix='hellas-verona-manager-shell-'
-const version=prefix+'3.8'
+const version=prefix+'4.1'
 const root=new URL('./',self.location.href).href
 const app=new URL('index.html',root).href
 const files=['manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon.svg'].map(n=>new URL(n,root).href)
