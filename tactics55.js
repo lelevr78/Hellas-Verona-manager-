@@ -21,7 +21,7 @@ function draft55(){
  const o=office55(),plan=o.mode===0?null:o.plan
  const shape=o.mode===0||(!o.plan&&!state.formation)?(coachProfile().module||'4-3-3'):state.formation
  const m={shape:formations.includes(shape)?shape:'4-3-3',style:plan?.style||0,press:!!plan?.press,field:[],tasks:plan?.tasks||[],missing:[]}
- const ids=availableIds().sort((a,b)=>ready55(b)-ready55(a))
+ const ids=availableIds().sort((a,b)=>ready55(b)-ready55(a)+12*(Number(!!state.squad[b].social56?.promise)-Number(!!state.squad[a].social56?.promise)))
  const roles=fieldRoles(m)
  m.field=roles.map((r,j)=>{
   const key=plan?.xi[j],k=ids.findIndex(i=>state.squad[i].uid55===key)
@@ -39,7 +39,9 @@ function draft55(){
 }
 function duty55(m,k,ids=m.field.filter(i=>i>=0)){
  const wanted=ids.find(i=>state.squad[i].uid55===m.tasks?.[k])
- return wanted??ids.slice().sort((a,b)=>dutyScore55(b,k)-dutyScore55(a,k))[0]
+ const deputy=m.vice56||(state.office55?.mode!==0?state.office55?.vice56:null)
+ const vice=k===0&&deputy?ids.find(i=>state.squad[i].uid55===deputy):undefined
+ return wanted??(m.tasks?.[k]?vice:undefined)??ids.slice().sort((a,b)=>dutyScore55(b,k)-dutyScore55(a,k))[0]
 }
 function dutyScore55(i,k){
  const p=state.squad[i]
@@ -149,7 +151,7 @@ function planPage55(){
  <div class="bench55"><h3>Panchina e riserve · ${m.bench.length}</h3><small>Condizione · Morale · Forma</small>
  ${m.bench.map(i=>{const p=state.squad[i];return `<div>${pin(i,p.role)}<div><b>${escapeHtml(p.name)}</b><p>${energy55(p)}% · ${mood55(p)}/100 · ${p.form||'—'}</p></div></div>`}).join('')}</div></div>
  <details><summary>Stato degli undici e indisponibili</summary>${line.map(i=>{const p=state.squad[i];return `<p>${escapeHtml(p.name)} · Condizione ${energy55(p)}% · Morale ${mood55(p)} · Forma ${p.form||'—'}</p>`}).join('')}${unavailable.map(p=>'<p>'+escapeHtml(p.name)+' · '+escapeHtml(absence(p)||'Non disponibile')+'</p>').join('')}</details>
- <h3>Incarichi</h3><div class="opts55">${['Capitano','Rigori','Punizioni'].map((k,j)=>`<label>${k}<select ${lock} onchange="option55(${j},this.value)">${line.map(i=>`<option value="${state.squad[i].uid55}" ${i===duty55(m,j)?'selected':''}>${escapeHtml(state.squad[i].name)}</option>`).join('')}</select></label>`).join('')}</div>
+ <h3>Incarichi</h3><button class="secondary" onclick="changePage('room56')">Spogliatoio e vicecapitano</button><div class="opts55">${['Capitano','Rigori','Punizioni'].map((k,j)=>`<label>${k}<select ${lock} onchange="option55(${j},this.value)">${line.map(i=>`<option value="${state.squad[i].uid55}" ${i===duty55(m,j)?'selected':''}>${escapeHtml(state.squad[i].name)}</option>`).join('')}</select></label>`).join('')}</div>
  <h3>Piani salvati</h3><div class="opts55">${[0,1,2].map(j=>`<div><b>Piano ${j+1} · ${o.plans[j]?.shape||'Libero'}</b><div class="actions"><button class="secondary" ${lock} onclick="option55('save',${j})">Salva</button><button class="gold" ${lock||(!o.plans[j]?'disabled':'')} onclick="option55('load',${j})">Usa</button></div></div>`).join('')}</div>
  <h3>Staff tecnico · ${escapeHtml(coach.name)}</h3><div class="opts55">${['Tattica','Motivazione','Preparazione atletica','Sviluppo giovani','Attacco','Difesa','Lettura gara','Personalità'].map((k,i)=>`<div>${k} · <b>${attributes55()[i]}</b><meter max="100" value="${attributes55()[i]}"></meter></div>`).join('')}</div>
  <p class="muted">Valori simulati derivati dal profilo del tecnico. La condizione recupera tra le gare. Nelle simulazioni rapide il mister gestisce i cambi.</p></section>`
@@ -157,6 +159,10 @@ function planPage55(){
 function start55(m){
  const o=office55(),d=draft55()
  Object.assign(m,{shape:d.shape,field:d.field,style:d.style,press:d.press,tasks:d.tasks.slice(),mode55:o.mode,delegate55:o.mode===0||(o.mode===1&&o.delegate),skills55:attributes55()})
+ const starters=m.field.filter(i=>i>=0)
+ const captain=duty55(m,0,starters),vice=officer56(m,starters)
+ m.tasks[0]=state.squad[captain]?.uid55
+ m.vice56=state.squad[vice]?.uid55
  m.focus55=o.mode===2?o.focus:d.field.some(i=>i>=0&&energy55(state.squad[i])<80)?3:0
  if(d.missing.length)matchLog(m,'Il mister ha sostituito '+d.missing.length+' indisponibili.')
 }
